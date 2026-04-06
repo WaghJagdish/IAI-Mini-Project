@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Semantic Legal Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <style>
+        .similarity-score { color: #e74c3c; font-weight: bold; }
+        .top-match-container { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+        .match-badge { background: #ecf0f1; padding: 5px 10px; border-radius: 4px; font-size: 0.9em; border: 1px solid #bdc3c7;}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AI Self Legal Awareness Platform</h1>
+            <p>Powered by <strong>Sentence Embeddings</strong> and <strong>A* Search Algorithms</strong>.</p>
+        </header>
+
+        <section class="agent-interface">
+            <form method="POST">
+                <label for="query">Enter user query for Semantic Search:</label>
+                <textarea name="query" id="query" rows="3" placeholder="E.g., 'Police refusing to register complaint' ..." required></textarea>
+                <button type="submit">Extract Embeddings & Search</button>
+            </form>
+        </section>
+
+        {% if result %}
+        <section class="results-panel">
+            <h2>Semantic Reasoning Output</h2>
+            
+            <div class="card issue-card">
+                <h3>🔍 Detected Top Matches via Cosine Similarity</h3>
+                <p>The neural network encoded your query and found the following conceptual neighbors in the dataset:</p>
+                <div class="top-match-container">
+                    {% for match in result.top_matches %}
+                        <div class="match-badge">
+                            <strong>{{ match.query_title }}</strong> <br>
+                            Similarity: <span class="similarity-score">{{ match.score }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card insight-card">
+                <h3>💡 Extracted Properties (Best Match)</h3>
+                <p><strong>Issue Base:</strong> {{ result.best_match.query_title }}</p>
+                <p><strong>Type:</strong> {{ result.best_match.issue_type }} &nbsp; | &nbsp; <strong>Severity:</strong> {{ result.best_match.severity }}</p>
+                <p><strong>Law Area:</strong> {{ result.best_match.law_section }} ({{ result.best_match.law_name }})</p>
+                <hr>
+                <p><strong>Decision Tree Classification:</strong> {{ result.decision_path }}</p>
+            </div>
+            
+            <div class="card insight-card" style="border-left-color: #f39c12;">
+                <h3>⚖️ Rule-Based Knowledge Engine Insight</h3>
+                <p>{{ result.insight }}</p>
+            </div>
+
+            <div class="card steps-card" style="border-left-color: #27ae60;">
+                <h3>🗺️ Optimized Procedural Steps (A* Search Plan)</h3>
+                <ol>
+                    {% for step in result.optimal_steps %}
+                        <li>{{ step }}</li>
+                    {% endfor %}
+                </ol>
+            </div>
+
+            <div class="card csp-card" style="border-left-color: #9b59b6;">
+                <h3>✅ Verification (Constraint Satisfaction Problem)</h3>
+                <p>{{ result.csp_status }}</p>
+            </div>
+        </section>
+        {% endif %}
+    </div>
+</body>
+</html>
